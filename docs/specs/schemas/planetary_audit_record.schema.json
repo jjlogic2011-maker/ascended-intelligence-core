@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sovereign-covenant.org/schemas/planetary-audit-record.schema.json",
+  "title": "SovereignCovenantPlanetaryAuditRecord",
+  "$comment": "SPECIFICATION ONLY — non-operational; not wired into TrustOS runtime.",
+  "x-status": "specification-only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "timestamp_utc",
+    "planetary_node",
+    "model_provenance",
+    "empirical_evidence",
+    "human_gate",
+    "chain_linkage"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0-planetary" },
+    "event_id": { "type": "string", "format": "uuid" },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "planetary_node": {
+      "type": "object",
+      "required": ["node_id", "region_un_m49", "jurisdiction_iso3166"],
+      "properties": {
+        "node_id": { "type": "string" },
+        "region_un_m49": { "type": "string", "pattern": "^[0-9]{3}$" },
+        "jurisdiction_iso3166": { "type": "string", "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$" }
+      }
+    },
+    "model_provenance": {
+      "type": "object",
+      "required": ["model_id", "version_semver", "weights_sha384", "corpus_merkle_root"],
+      "properties": {
+        "model_id": { "type": "string" },
+        "version_semver": { "type": "string" },
+        "weights_sha384": { "type": "string", "pattern": "^[a-f0-9]{96}$" },
+        "corpus_merkle_root": { "type": "string", "pattern": "^[a-f0-9]{96}$" }
+      }
+    },
+    "empirical_evidence": {
+      "type": "object",
+      "required": ["dataset_doi", "input_sha384", "output_sha384", "verification_mode"],
+      "properties": {
+        "dataset_doi": { "type": "string" },
+        "input_sha384": { "type": "string", "pattern": "^[a-f0-9]{96}$" },
+        "output_sha384": { "type": "string", "pattern": "^[a-f0-9]{96}$" },
+        "verification_mode": {
+          "type": "string",
+          "enum": ["lean4_formal_proof", "empirical_bench_replication", "human_peer_adjudication"]
+        },
+        "certificate_uri": { "type": "string", "format": "uri" },
+        "reproducibility_index": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "human_gate": {
+      "type": "object",
+      "required": ["gate_tier", "reviewer_did", "decision", "rationale", "signature_ed25519"],
+      "properties": {
+        "gate_tier": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "reviewer_did": { "type": "string", "pattern": "^did:[a-z0-9]+:[a-zA-Z0-9._-]+$" },
+        "decision": { "type": "string", "enum": ["APPROVE", "REJECT", "ESCALATE", "QUARANTINE"] },
+        "rationale": { "type": "string", "minLength": 20 },
+        "signature_ed25519": { "type": "string", "pattern": "^[a-f0-9]{128}$" }
+      }
+    },
+    "chain_linkage": {
+      "type": "object",
+      "required": ["prev_record_sha384", "curr_record_sha384"],
+      "properties": {
+        "prev_record_sha384": { "type": "string", "pattern": "^[a-f0-9]{96}$" },
+        "curr_record_sha384": { "type": "string", "pattern": "^[a-f0-9]{96}$" }
+      }
+    }
+  }
+}
